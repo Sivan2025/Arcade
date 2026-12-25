@@ -17,6 +17,21 @@
     playBot: 'https://t.me/miniapp_arcadebot'
   };
 
+    var API_URL = 'https://miniapp-arcade-api.9533389.workers.dev';
+
+  function trackEvent(eventName, data) {
+    try {
+      var initData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData)
+        ? window.Telegram.WebApp.initData : '';
+      if (!initData) return;
+      fetch(API_URL + '/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: initData, event: eventName, data: data || {} })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  
   var fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
   fontLink.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap';
@@ -1171,6 +1186,7 @@
       state.points += 1;
       sessionVisitsExtra += 1;
       saveState();
+      trackEvent('comment_posted', { target: ui.profCommentTarget });
       ui.toast = 'Комментарий опубликован (+1 очко)';
       render(); return;
     }
@@ -1188,6 +1204,7 @@
       state.points += 1;
       sessionVisitsExtra += 1;
       saveState();
+      trackEvent('comment_posted', { target: ui.annoyCommentTarget });
       ui.toast = 'Комментарий опубликован (+1 очко)';
       render(); return;
     }
@@ -1218,6 +1235,7 @@
       sessionVisitsExtra += 1;
       ui.profCommentTarget = state.profVoteId;
       saveState();
+      trackEvent('profession_vote', { profession_id: state.profVoteId, forecast_id: state.profForecastId });
       ui.toast = 'Голос принят! Чат открыт. +1 очко';
       render(); return;
     }
@@ -1235,6 +1253,7 @@
         state.archiveDeadProf.unshift({ id: win.id, name: win.name, cause: win.cause, phoenix: win.phoenix, risk: win.risk, date: TODAY_KEY });
         state.archivePhoenixes.push(win.phoenix);
         saveState();
+        trackEvent('reveal_open', { type: 'profession' });
         ui.toast = forecastHit ? 'Точный прогноз! +10 очков' : (forecastTop2 ? 'Топ-2 прогноз! +5 очков' : 'Развязка открыта');
       }
       render(); return;
@@ -1310,6 +1329,7 @@
       sessionVisitsExtra += 1;
       ui.annoyCommentTarget = state.annoyVoteId;
       saveState();
+      trackEvent('annoy_vote', { annoy_id: state.annoyVoteId, rage: state.annoyRage });
       ui.toast = 'Голос принят! Чат по бесячкам открыт. +1 очко';
       render(); return;
     }
@@ -1326,6 +1346,7 @@
           date: TODAY_KEY
         });
         saveState();
+        trackEvent('reveal_open', { type: 'annoy' });
         ui.toast = 'Сертификат удаления открыт!';
       }
       render(); return;
@@ -1491,6 +1512,8 @@
 
       root.addEventListener('click', handleClick);
 
+      trackEvent('app_open', { role: state.roleId || 'none' });
+      
       render();
       startTimers();
     });
